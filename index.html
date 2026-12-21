@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easy Cross</title>
+<meta name="claude:search" content="Install page for Easy Cross, a free browser add-on that gives Cross with Friends a roomy, NYT-app-style solving screen with a big clue bar, an on-screen keyboard, fit-to-screen grid and zoom that follows the cursor, plus a one-tap list of the day's New York Times and LA Times puzzles. It explains how to install it on iPhone, iPad, Mac and Windows.">
+<meta name="description" content="A roomier solving screen for Cross with Friends, plus today's NYT and LA Times puzzles in one tap.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#121212,#f2f2f2);--soft:light-dark(#f3f4f6,#1e1e20);--sel:#ffda00;--word:light-dark(#a7d8ff,#36597a);--blue:#4f85e5;--muted:light-dark(#5b5b5b,#a8a8a8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(34px,7vw,48px);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:22px;margin:38px 0 10px}
+h3{font-size:17px;margin:20px 0 6px}
+p,li{max-width:66ch}
+.lede{font-size:19px;color:var(--muted);margin:0 0 22px}
+.hero{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:var(--ink);border:3px solid var(--ink);width:min(320px,100%);margin:6px 0 26px}
+.hero i{aspect-ratio:1;background:var(--bg);display:grid;place-items:center;font:600 clamp(14px,4vw,22px)/1 -apple-system,sans-serif;font-style:normal}
+.hero i.k{background:var(--ink)}.hero i.w{background:var(--word)}.hero i.s{background:var(--sel);color:#121212}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;padding:0;list-style:none}
+.feat li{background:var(--soft);border-radius:12px;padding:14px 16px}
+.feat b{display:block}
+ol.steps{padding-left:1.3em}ol.steps li{margin:6px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.panel[hidden]{display:none}
+code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:15px}
+kbd{border:1px solid var(--muted);border-radius:4px;padding:0 5px;font:14px ui-monospace,monospace}
+</style>
+</head>
+<body>
+<main>
+  <h1>Easy Cross</h1>
+  <p class="lede">A roomier way to solve on Cross with Friends: the whole grid fits the screen, the clue sits in a big bar on top, and an app-style keyboard means no pinching and zooming. The day's New York Times and LA Times puzzles are one tap away.</p>
+
+  <div class="hero" aria-hidden="true">
+    <i class="w">S</i><i class="w">N</i><i class="s">O</i><i class="w">W</i><i class="k"></i><i>E</i><i>L</i>
+    <i>T</i><i class="k"></i><i>A</i><i></i><i></i><i>V</i><i></i>
+    <i>A</i><i></i><i>K</i><i class="k"></i><i>F</i><i>E</i><i>S</i>
+  </div>
+
+  <a class="btn" href="easy-cross.user.js">Install Easy Cross</a>
+  <p class="note">Free. It adds a screen on top of Cross with Friends and changes nothing else. Friends in the same game see every letter, and the game saves as usual.</p>
+
+  <h2>What it does</h2>
+  <ul class="feat">
+    <li><b>Grid that fits</b>Even a 21×21 Sunday fills the screen without pinching.</li>
+    <li><b>Zoom that follows you</b>Tap + to zoom in. The view slides along with the word you're on.</li>
+    <li><b>Big clue bar</b>Tap it to switch across and down. Arrows step through the clues.</li>
+    <li><b>App-style keyboard</b>On phones and tablets, with Rebus and Delete keys.</li>
+    <li><b>Daily puzzles</b>On the Cross with Friends home page, tap <em>Today's NYT &amp; LA Times</em>.</li>
+    <li><b>Check, reveal, pencil</b>Square, word or puzzle, just like the site.</li>
+  </ul>
+
+  <h2>Install it</h2>
+  <p>Easy Cross is a "userscript", a small add-on that a free helper app runs on one website. Pick your device:</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" aria-controls="p-ios" id="t-ios">iPhone or iPad</button>
+    <button role="tab" aria-selected="false" aria-controls="p-mac" id="t-mac">Mac (Safari)</button>
+    <button role="tab" aria-selected="false" aria-controls="p-pc" id="t-pc">Chrome, Edge or Firefox</button>
+  </div>
+
+  <section class="panel" id="p-ios" role="tabpanel" aria-labelledby="t-ios">
+    <ol class="steps">
+      <li>Install the free <b>Userscripts</b> app from the App Store (by Justin Wasack).</li>
+      <li>Open the app once. Newer versions pick a folder for you; if it asks, tap <b>Set Userscripts Directory</b> and choose any folder.</li>
+      <li>Open <b>Settings › Apps › Safari › Extensions › Userscripts</b>, turn it on, and set <b>crosswithfriends.com</b> (or All Websites) to <b>Allow</b>.</li>
+      <li>In Safari, open this page and tap <b>Install Easy Cross</b>. Tap the <b>puzzle piece</b> (or <b>ᴀA</b>) button in the address bar, choose <b>Userscripts</b>, then tap <b>Install</b>.</li>
+      <li>Go to <code>crosswithfriends.com</code>. A black <b>Today's NYT &amp; LA Times</b> button appears in the corner.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="p-mac" role="tabpanel" aria-labelledby="t-mac" hidden>
+    <ol class="steps">
+      <li>Install the free <b>Userscripts</b> app from the Mac App Store.</li>
+      <li>In Safari, open <b>Settings › Extensions</b>, tick <b>Userscripts</b>, and allow it on crosswithfriends.com.</li>
+      <li>Open this page in Safari, tap <b>Install Easy Cross</b>, click the Userscripts button in the toolbar and choose <b>Install</b>.</li>
+      <li>Visit <code>crosswithfriends.com</code>.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="p-pc" role="tabpanel" aria-labelledby="t-pc" hidden>
+    <ol class="steps">
+      <li>Add <b>Tampermonkey</b> from your browser's extension store.</li>
+      <li>Chrome and Edge only: open the extension's <b>Details</b> page and turn on <b>Allow User Scripts</b> (newer versions ask for this).</li>
+      <li>Click <b>Install Easy Cross</b> on this page. Tampermonkey opens a preview. Click <b>Install</b>.</li>
+      <li>Visit <code>crosswithfriends.com</code>.</li>
+    </ol>
+    <h3>Keyboard shortcuts</h3>
+    <p>Type to fill. <kbd>Space</kbd> switches direction, <kbd>Tab</kbd> and <kbd>Enter</kbd> jump to the next clue (add <kbd>Shift</kbd> to go back), arrows move, <kbd>.</kbd> starts a rebus, <kbd>Ctrl</kbd> + scroll zooms.</p>
+  </section>
+
+  <h2>Using it</h2>
+  <ol class="steps">
+    <li>On the Cross with Friends home page, tap <b>Today's NYT &amp; LA Times</b> and pick a puzzle. The last week is listed too.</li>
+    <li>The puzzle opens in Easy Cross. Tap a square to select it, tap it again to switch across and down.</li>
+    <li>Tap <b>‹ Classic</b> for the normal site view (to chat or share the game link). Tap <b>Easy mode</b> to come back.</li>
+  </ol>
+  <p class="note">Puzzles come from the Cross with Friends library, so a day's puzzle shows up once someone has posted it there, usually early in the day. Updates install automatically.</p>
+</main>
+<script>
+{
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  const pick = (t) => {
+    tabs.forEach((b) => {
+      const on = b === t;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  };
+  tabs.forEach((b) => b.addEventListener('click', () => pick(b)));
+  const ua = navigator.userAgent;
+  if (/Macintosh/.test(ua) && !('ontouchend' in document) && /Safari/.test(ua) && !/Chrome|Firefox|Edg/.test(ua)) pick(tabs[1]);
+  else if (!/iPhone|iPad|Macintosh/.test(ua)) pick(tabs[2]);
+}
+</script>
+</body>
+</html>
