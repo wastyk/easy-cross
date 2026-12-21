@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Easy Cross
 // @namespace    https://wastyk.github.io/easy-cross/
-// @version      1.1.0
+// @version      1.1.1
 // @description  A roomy, phone-friendly solving screen for Cross with Friends, plus a one-tap picker for the day's NYT and LA Times puzzles.
 // @match        https://www.crosswithfriends.com/*
 // @match        https://crosswithfriends.com/*
@@ -585,6 +585,7 @@
     ui.open = true;
     root.hidden = false;
     document.documentElement.style.overflow = 'hidden';
+    paintPage(true);
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     store.set('auto', true);
     fab.hidden = true;
@@ -601,8 +602,29 @@
     ui.open = false;
     if (root) root.hidden = true;
     document.documentElement.style.overflow = '';
+    paintPage(false);
     if (!silent) store.set('auto', false);
     if (fab) fab.hidden = false;
+  }
+
+  // Match the page (and the browser's bars, which take their color from it) to this
+  // screen, so no white strip shows around Safari's toolbar or the status bar.
+  let themeMeta = null, oldTheme = null;
+  function paintPage(on) {
+    const de = document.documentElement, body = document.body;
+    if (!on) {
+      de.style.background = ''; if (body) body.style.background = '';
+      if (themeMeta) { if (oldTheme == null) themeMeta.remove(); else themeMeta.content = oldTheme; themeMeta = null; }
+      return;
+    }
+    const bg = getComputedStyle(root).getPropertyValue('--bg').trim() || '#fff';
+    de.style.background = bg; if (body) body.style.background = bg;
+    if (!themeMeta) {
+      themeMeta = document.querySelector('meta[name="theme-color"]');
+      oldTheme = themeMeta ? themeMeta.content : null;
+      if (!themeMeta) { themeMeta = document.createElement('meta'); themeMeta.name = 'theme-color'; document.head.appendChild(themeMeta); }
+    }
+    themeMeta.content = bg;
   }
 
   function onGameLoaded() {
