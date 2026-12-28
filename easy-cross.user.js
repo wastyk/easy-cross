@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Easy Cross
 // @namespace    https://wastyk.github.io/easy-cross/
-// @version      1.2.0
+// @version      1.3.0
 // @description  A roomy, phone-friendly solving screen for Cross with Friends, plus a one-tap picker for the day's NYT and LA Times puzzles.
 // @match        https://www.crosswithfriends.com/*
 // @match        https://crosswithfriends.com/*
@@ -448,6 +448,8 @@
   .ec-c.ci::after{content:"";position:absolute;inset:2%;border:1px solid var(--ink);border-radius:50%;opacity:.55}
   .ec-c.o{box-shadow:inset 0 0 0 3px var(--oc)}
   .ec-c.rb .v{color:var(--accent)}
+  .ec-board.tiny .n{display:none}
+  .ec-mini{position:absolute;left:8px;bottom:8px;z-index:2;border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:4px;opacity:.85;touch-action:none;box-shadow:0 1px 6px rgba(0,0,0,.3)}
   .ec-zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
   .ec-zoom button{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--bg) 35%,transparent);border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);color:color-mix(in srgb,var(--ink) 60%,transparent);font-size:22px;font-weight:600;transition:background .15s,color .15s}
   .ec-zoom button:active,.ec-zoom button:focus-visible{background:var(--bg);color:var(--ink)}
@@ -456,7 +458,7 @@
   .ec-kb{padding:6px 3px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--ink) 6%,var(--bg));display:flex;flex-direction:column;gap:7px}
   .ec-kb .row{display:flex;gap:5px;justify-content:center}
   .ec-kb button{flex:1;max-width:46px;height:48px;border-radius:6px;background:var(--key);color:var(--keyink);font-size:20px;font-weight:500;box-shadow:0 1px 0 rgba(0,0,0,.3)}
-  .ec-kb button.wide{max-width:76px;flex:1.5;font-size:15px}
+  .ec-kb button.wide{max-width:76px;flex:1.5;font-size:clamp(11px,3.4vw,15px);padding:0 2px;white-space:nowrap;overflow:hidden}
   .ec-kb button.on{background:var(--ink);color:var(--bg)}
   .ec-kb button:active{filter:brightness(.85)}
   .ec-side{width:min(36%,420px);display:none;border-left:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
@@ -524,6 +526,7 @@
           </div>
           <div class="ec-area" data-r="area">
             <div class="ec-board" data-r="board"></div>
+            <canvas class="ec-mini" data-r="mini" hidden aria-label="Map of the whole grid"></canvas>
             <div class="ec-zoom">
               <button data-a="zin" aria-label="Zoom in">+</button>
               <button data-a="zout" aria-label="Zoom out">−</button>
@@ -556,6 +559,7 @@
     root.addEventListener('click', onClick);
     els.la.parentElement.parentElement.addEventListener('click', onListClick);
     setupGestures();
+    setupMini();
     new ResizeObserver(() => { layout(true); }).observe(els.area);
     window.addEventListener('keydown', onKey, true);
 
@@ -637,7 +641,7 @@
       ui.dir = first ? first.dir : 'across';
     }
     if (!game.at[ui.r][ui.c][ui.dir]) ui.dir = ui.dir === 'across' ? 'down' : 'across';
-    ui.zoom = 1;
+    ui.zoom = null; // picked in layout(): giant grids start zoomed in
     queueRender();
   }
 
@@ -759,7 +763,9 @@
     if (!game || builtFor !== game) return;
     const W = els.area.clientWidth, H = els.area.clientHeight;
     const base = fitSize(W, H);
+    if (ui.zoom == null) ui.zoom = base < MIN_FIT ? Math.min(maxZoom(base), READABLE / base) : 1;
     size = Math.floor(base * ui.zoom);
+    els.board.classList.toggle('tiny', size < 13);
     els.board.style.setProperty('--cs', size + 'px');
     els.board.style.setProperty('--ns', Math.max(7, Math.round(size * 0.3)) + 'px');
     els.board.style.fontSize = Math.round(size * 0.62) + 'px';
@@ -791,6 +797,73 @@
     }
     els.board.classList.toggle('anim', !resized && !dragging);
     els.board.style.transform = `translate(${-ui.panX}px, ${-ui.panY}px)`;
+    view = { W, H, bw, bh };
+    drawMini();
+  }
+
+  // When the whole grid would need squares smaller than MIN_FIT, it opens zoomed in to READABLE.
+  const MIN_FIT = 16, READABLE = 26;
+  const maxZoom = (base) => Math.max(4, 64 / base);
+  let view = { W: 0, H: 0, bw: 0, bh: 0 };
+  const isBig = () => view.bw > view.W + 1 || view.bh > view.H + 1;
+
+  // A small map of the whole grid, shown when it doesn't fit; tap or drag it to move around.
+  function drawMini() {
+    const mini = els.mini;
+    if (!game || !isBig()) { mini.hidden = true; return; }
+    mini.hidden = false;
+    let mw = Math.round(Math.min(104, view.W * 0.27));
+    let mh = Math.round(mw * game.rows / game.cols);
+    if (mh > view.H * 0.34) { mh = Math.round(view.H * 0.34); mw = Math.round(mh * game.cols / game.rows); }
+    const dpr = window.devicePixelRatio || 1;
+    if (mini.width !== mw * dpr || mini.height !== mh * dpr) {
+      mini.width = mw * dpr; mini.height = mh * dpr;
+      mini.style.width = mw + 'px'; mini.style.height = mh + 'px';
+    }
+    const cs = getComputedStyle(root);
+    const C = {};
+    for (const v of ['--cell', '--blk', '--sel', '--word', '--pen', '--accent']) C[v] = cs.getPropertyValue(v).trim();
+    const col = (v) => C[v];
+    const ctx = mini.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cw = mw / game.cols, ch = mh / game.rows;
+    ctx.fillStyle = col('--cell'); ctx.fillRect(0, 0, mw, mh);
+    const w = curWord();
+    const inWord = new Set(w.cells.map(([r, c]) => r * game.cols + c));
+    for (let r = 0; r < game.rows; r++) {
+      for (let c = 0; c < game.cols; c++) {
+        const cell = game.grid[r][c];
+        let fill = null;
+        if (cell.black) fill = col('--blk');
+        else if (r === ui.r && c === ui.c) fill = col('--sel');
+        else if (inWord.has(r * game.cols + c)) fill = col('--word');
+        else if (cell.value) fill = col('--pen');
+        if (fill) {
+          ctx.globalAlpha = fill === col('--pen') ? 0.35 : 1;
+          ctx.fillStyle = fill; ctx.fillRect(c * cw, r * ch, Math.ceil(cw), Math.ceil(ch));
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    const sx = mw / view.bw, sy = mh / view.bh;
+    ctx.strokeStyle = col('--accent'); ctx.lineWidth = 2;
+    ctx.strokeRect(Math.max(1, ui.panX * sx), Math.max(1, ui.panY * sy), Math.min(mw - 2, view.W * sx), Math.min(mh - 2, view.H * sy));
+  }
+
+  function setupMini() {
+    const mini = els.mini;
+    const go = (e) => {
+      const rect = mini.getBoundingClientRect();
+      const fx = clamp((e.clientX - rect.left) / rect.width, 0, 1), fy = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+      ui.follow = false;
+      ui.panX = fx * view.bw - view.W / 2;
+      ui.panY = fy * view.bh - view.H / 2;
+      dragging = true;
+      layout(true);
+      dragging = false;
+    };
+    mini.addEventListener('pointerdown', (e) => { e.stopPropagation(); mini.setPointerCapture(e.pointerId); go(e); });
+    mini.addEventListener('pointermove', (e) => { if (mini.hasPointerCapture(e.pointerId)) go(e); });
   }
 
   function setZoom(z, cx, cy) {
@@ -798,9 +871,9 @@
     const W = els.area.clientWidth, H = els.area.clientHeight;
     if (cx == null) { cx = W / 2; cy = H / 2; }
     const bx = ui.panX + cx, by = ui.panY + cy; // board point under the focus
-    ui.zoom = clamp(z, 1, 4);
-    ui.follow = false;
     const base = fitSize(W, H);
+    ui.zoom = clamp(z, 1, maxZoom(base));
+    ui.follow = false;
     const next = Math.floor(base * ui.zoom);
     ui.panX = bx * ((next + 1) / (old + 1)) - cx;
     ui.panY = by * ((next + 1) / (old + 1)) - cy;
@@ -809,7 +882,7 @@
 
   // largest square size where the whole grid (1px lines, 2px border) fits with a small margin
   function fitSize(W, H) {
-    return Math.max(8, Math.min(Math.floor((W - 11) / game.cols), Math.floor((H - 11) / game.rows)) - 1);
+    return Math.max(3, Math.min(Math.floor((W - 11) / game.cols), Math.floor((H - 11) / game.rows)) - 1);
   }
 
   // taps select squares; one finger drags when zoomed; two fingers pinch
@@ -819,7 +892,7 @@
     let start = null, pinch = null;
     const area = els.area;
     area.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.ec-zoom')) return;
+      if (e.target.closest('.ec-zoom,.ec-mini')) return;
       area.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 1) start = { x: e.clientX, y: e.clientY, px: ui.panX, py: ui.panY, moved: false };
@@ -842,7 +915,7 @@
       if (start && pts.size === 1) {
         const dx = e.clientX - start.x, dy = e.clientY - start.y;
         if (!start.moved && Math.hypot(dx, dy) > 8) start.moved = true;
-        if (start.moved && ui.zoom > 1) {
+        if (start.moved && isBig()) {
           dragging = true;
           ui.follow = false;
           ui.panX = start.px - dx;
@@ -868,7 +941,7 @@
       e.preventDefault();
       const rect = area.getBoundingClientRect();
       if (e.ctrlKey || e.metaKey) setZoom(ui.zoom * Math.exp(-e.deltaY / 200), e.clientX - rect.left, e.clientY - rect.top);
-      else if (ui.zoom > 1) { ui.follow = false; ui.panX += e.deltaX; ui.panY += e.deltaY; layout(true); }
+      else if (isBig()) { ui.follow = false; ui.panX += e.deltaX; ui.panY += e.deltaY; layout(true); }
     }, { passive: false });
   }
 
