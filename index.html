@@ -34,6 +34,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:.92em;ov
 ol.big li{margin:14px 0}.btn.sm{min-height:44px;padding:0 16px;font-size:15px;margin:6px 0;border:0;cursor:pointer;font-family:inherit}
 .faq{padding-left:1.1em}.faq li{margin:8px 0}
 textarea{width:100%;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:8px;border:1px solid var(--muted);background:var(--soft);color:var(--ink)}
+.order{margin:16px 0 8px;padding:14px 16px;border-radius:12px;background:var(--soft);border-left:5px solid var(--blue)}.order ol{margin:6px 0;padding-left:1.3em}.order li{margin:4px 0}
 kbd{border:1px solid var(--muted);border-radius:4px;padding:0 5px;font:14px ui-monospace,monospace}
 </style>
 </head>
@@ -49,6 +50,15 @@ kbd{border:1px solid var(--muted);border-radius:4px;padding:0 5px;font:14px ui-m
   </div>
 
   <a class="btn" href="easy-cross.user.js">Install Easy Cross</a>
+  <div class="order">
+    <b>On iPhone, in this order:</b>
+    <ol>
+      <li>Tap <b>Install Easy Cross</b> above. A page full of code opens.</li>
+      <li><em>On that code page</em>, tap <b>⋯</b> or <b>ᴀA</b> next to the address, then <b>Userscripts</b>.</li>
+      <li>Tap the message that says a userscript was detected, then <b>Install</b>.</li>
+    </ol>
+    <span class="note">Opening Userscripts on this page only shows "Demo user script". That's normal: the install message only appears on the code page. First time? Do the one-time setup under <a href="#p-ios">Install it</a> first.</span>
+  </div>
   <p class="note">Free. It adds a screen on top of Cross with Friends and changes nothing else. Friends in the same game see every letter, and the game saves as usual.</p>
 
   <h2>What it does</h2>
@@ -74,7 +84,7 @@ kbd{border:1px solid var(--muted);border-radius:4px;padding:0 5px;font:14px ui-m
     <ol class="steps big">
       <li><b>Get the free app.</b> <a class="btn sm" href="https://apps.apple.com/app/userscripts/id1463298887">Userscripts on the App Store</a><br>Open it once after it installs, then come back to Safari.</li>
       <li><b>Turn it on in Settings.</b> Open the <b>Settings</b> app › <b>Apps</b> › <b>Safari</b> › <b>Extensions</b> › <b>Userscripts</b>. Turn on <b>Allow Extension</b>. Under <b>Permissions</b>, tap <b>Other Websites</b> and choose <b>Allow</b>.<br><span class="note">Cross with Friends won't be in that list yet, and that's fine. "Other Websites" covers it. Userscripts only runs scripts you install yourself. If you'd rather allow just these two sites, leave it on Ask, and tap <b>Always Allow on This Website</b> when Safari asks on this page and on crosswithfriends.com.</span></li>
-      <li><b>Install Easy Cross.</b> Back in Safari on this page, tap <a href="easy-cross.user.js">Install Easy Cross</a>. A page of code opens. That's expected. Tap the <b>⋯</b> or <b>ᴀA</b> button next to the address, tap <b>Userscripts</b>, then tap the <b>Install</b> prompt and <b>Install</b> again.</li>
+      <li><b>Install Easy Cross.</b> Back in Safari on this page, tap <a href="easy-cross.user.js">Install Easy Cross</a> first. A page of code opens. That's expected. <em>Now</em>, on that code page, tap the <b>⋯</b> or <b>ᴀA</b> button next to the address, tap <b>Userscripts</b>, then tap the install message and <b>Install</b>. (If you open Userscripts before tapping the link, it only shows "Demo user script".)</li>
       <li><b>Open Cross with Friends.</b> Go to <a href="https://www.crosswithfriends.com/">crosswithfriends.com</a> in Safari. A black <b>Today’s NYT &amp; LA Times</b> button appears in the bottom corner.</li>
     </ol>
     <p class="note">It has to be Safari. Add-ons don't run in the Chrome app, or from a Home Screen icon.</p>
