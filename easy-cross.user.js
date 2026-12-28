@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Easy Cross
 // @namespace    https://wastyk.github.io/easy-cross/
-// @version      1.3.0
+// @version      1.3.1
 // @description  A roomy, phone-friendly solving screen for Cross with Friends, plus a one-tap picker for the day's NYT and LA Times puzzles.
 // @match        https://www.crosswithfriends.com/*
 // @match        https://crosswithfriends.com/*
@@ -406,12 +406,12 @@
 
   // ---------- 4. the solving screen ----------
   const CSS = `
-  .ec{--bg:#fff;--ink:#111;--line:#111;--cell:#fff;--blk:#111;--word:#a7d8ff;--sel:#ffda00;--bar:#dcefff;--muted:#6b6b6b;--key:#e6e8eb;--keyink:#111;--bad:#d0021b;--rev:#e63e3e;--pen:#8a8a8a;--shade:#dcdcdc;--accent:#4f85e5;
+  .ec{--bg:#fff;--ink:#111;--line:#111;--cell:#fff;--blk:#111;--word:#a7d8ff;--sel:#ffda00;--bar:#dcefff;--muted:#6b6b6b;--key:#fff;--keyink:#111;--bad:#d0021b;--rev:#e63e3e;--pen:#8a8a8a;--shade:#dcdcdc;--accent:#4f85e5;
     position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
     font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;height:100dvh}
-  @media (prefers-color-scheme:dark){.ec{--bg:#121212;--ink:#f2f2f2;--line:#000;--cell:#2a2a2a;--blk:#000;--word:#36597a;--sel:#c9a200;--bar:#1f3346;--muted:#a0a0a0;--key:#2c2c2e;--keyink:#f2f2f2;--pen:#9a9a9a;--shade:#3a3a3a}}
+  @media (prefers-color-scheme:dark){.ec{--bg:#121212;--ink:#f2f2f2;--line:#000;--cell:#2a2a2a;--blk:#000;--word:#36597a;--sel:#c9a200;--bar:#1f3346;--muted:#a0a0a0;--key:#335577;--keyink:#f2f2f2;--pen:#9a9a9a;--shade:#3a3a3a}}
   .ec *{box-sizing:border-box;min-width:0}
   .ec[hidden],.ec [hidden]{display:none!important}
   @media (max-width:600px){.ec-top .t{visibility:hidden}.ec-top button{padding:0 8px}}
@@ -455,7 +455,7 @@
   .ec-zoom button:active,.ec-zoom button:focus-visible{background:var(--bg);color:var(--ink)}
   @media (hover:hover){.ec-zoom button:hover{background:var(--bg);color:var(--ink)}}
   .ec-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:24px}
-  .ec-kb{padding:6px 3px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--ink) 6%,var(--bg));display:flex;flex-direction:column;gap:7px}
+  .ec-kb{padding:6px 3px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent);display:flex;flex-direction:column;gap:7px}
   .ec-kb .row{display:flex;gap:5px;justify-content:center}
   .ec-kb button{flex:1;max-width:46px;height:48px;border-radius:6px;background:var(--key);color:var(--keyink);font-size:20px;font-weight:500;box-shadow:0 1px 0 rgba(0,0,0,.3)}
   .ec-kb button.wide{max-width:76px;flex:1.5;font-size:clamp(11px,3.4vw,15px);padding:0 2px;white-space:nowrap;overflow:hidden}
