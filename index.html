@@ -31,6 +31,9 @@ ol.steps{padding-left:1.3em}ol.steps li{margin:6px 0}
 .panel[hidden]{display:none}
 code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:.92em;overflow-wrap:anywhere}
 .note{color:var(--muted);font-size:15px}
+ol.big li{margin:14px 0}.btn.sm{min-height:44px;padding:0 16px;font-size:15px;margin:6px 0;border:0;cursor:pointer;font-family:inherit}
+.faq{padding-left:1.1em}.faq li{margin:8px 0}
+textarea{width:100%;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:8px;border:1px solid var(--muted);background:var(--soft);color:var(--ink)}
 kbd{border:1px solid var(--muted);border-radius:4px;padding:0 5px;font:14px ui-monospace,monospace}
 </style>
 </head>
@@ -67,13 +70,22 @@ kbd{border:1px solid var(--muted);border-radius:4px;padding:0 5px;font:14px ui-m
   </div>
 
   <section class="panel" id="p-ios" role="tabpanel" aria-labelledby="t-ios">
-    <ol class="steps">
-      <li>Install the free <b>Userscripts</b> app from the App Store (by Justin Wasack).</li>
-      <li>Open the app once. Newer versions pick a folder for you; if it asks, tap <b>Set Userscripts Directory</b> and choose any folder.</li>
-      <li>Open <b>Settings › Apps › Safari › Extensions › Userscripts</b>, turn it on, and set <b>crosswithfriends.com</b> (or All Websites) to <b>Allow</b>.</li>
-      <li>In Safari, open this page and tap <b>Install Easy Cross</b>. Tap the <b>puzzle piece</b> (or <b>ᴀA</b>) button in the address bar, choose <b>Userscripts</b>, then tap <b>Install</b>.</li>
-      <li>Go to <code>crosswithfriends.com</code>. A black <b>Today's NYT &amp; LA Times</b> button appears in the corner.</li>
+    <p class="note">About 3 minutes, once. After that it opens by itself every time.</p>
+    <ol class="steps big">
+      <li><b>Get the free app.</b> <a class="btn sm" href="https://apps.apple.com/app/userscripts/id1463298887">Userscripts on the App Store</a><br>Open it once after it installs, then come back to Safari.</li>
+      <li><b>Turn it on in Settings.</b> Open the <b>Settings</b> app › <b>Apps</b> › <b>Safari</b> › <b>Extensions</b> › <b>Userscripts</b>. Switch it <b>on</b>, and under permissions set <b>All Websites</b> to <b>Allow</b>.</li>
+      <li><b>Install Easy Cross.</b> Back in Safari on this page, tap <a href="easy-cross.user.js">Install Easy Cross</a>. A page of code opens. That's expected. Tap the <b>⋯</b> or <b>ᴀA</b> button next to the address, tap <b>Userscripts</b>, then tap the <b>Install</b> prompt and <b>Install</b> again.</li>
+      <li><b>Open Cross with Friends.</b> Go to <a href="https://www.crosswithfriends.com/">crosswithfriends.com</a> in Safari. A black <b>Today’s NYT &amp; LA Times</b> button appears in the bottom corner.</li>
     </ol>
+    <p class="note">It has to be Safari. Add-ons don't run in the Chrome app, or from a Home Screen icon.</p>
+
+    <h3>Stuck?</h3>
+    <ul class="faq">
+      <li><b>No black button on Cross with Friends.</b> Safari is usually still asking for permission. Tap <b>⋯</b> or <b>ᴀA</b> next to the address › <b>Userscripts</b>, and choose <b>Always Allow on This Website</b> if asked. Then reload the page.</li>
+      <li><b>No Install prompt in step 3.</b> Check step 2: the extension must be on and allowed on all websites (or at least on this page).</li>
+      <li><b>Easy Cross is listed but nothing happens.</b> In the Userscripts panel, make sure the switch next to Easy Cross is on, then reload.</li>
+      <li><b>Stuck on “Loading the puzzle…”.</b> Reload the page once.</li>
+    </ul>
   </section>
 
   <section class="panel" id="p-mac" role="tabpanel" aria-labelledby="t-mac" hidden>
@@ -96,6 +108,16 @@ kbd{border:1px solid var(--muted);border-radius:4px;padding:0 5px;font:14px ui-m
     <p>Type to fill. <kbd>Space</kbd> switches direction, <kbd>Tab</kbd> and <kbd>Enter</kbd> jump to the next clue (add <kbd>Shift</kbd> to go back), arrows move, <kbd>.</kbd> starts a rebus, <kbd>Ctrl</kbd> + scroll zooms.</p>
   </section>
 
+  <h2>No-install option: a bookmark</h2>
+  <p>If installing an app isn't possible, save Easy Cross as a bookmark instead and tap it whenever you open Cross with Friends. The fiddly part is the one-time setup, because iPhones only let you paste a bookmark's address by editing it.</p>
+  <ol class="steps">
+    <li>Tap <button class="btn sm" id="copy" type="button">Copy the bookmark</button> <span id="copied" class="note" hidden>Copied.</span></li>
+    <li>Save this page as a bookmark: <b>Share</b> › <b>Add to Favorites</b> › <b>Save</b>.</li>
+    <li>Open <b>Bookmarks</b> › <b>Favorites</b> › <b>Edit</b> and tap the new bookmark. Rename it <b>Easy Cross</b>, clear the address, paste, and tap <b>Done</b>.</li>
+    <li>On <a href="https://www.crosswithfriends.com/">crosswithfriends.com</a>, tap the address bar, then tap <b>Easy Cross</b> under Favorites. On the home page it opens the daily puzzle list. On a puzzle it opens the solving screen.</li>
+  </ol>
+  <textarea id="bm" readonly rows="3" aria-label="Bookmark address"></textarea>
+
   <h2>Using it</h2>
   <ol class="steps">
     <li>On the Cross with Friends home page, tap <b>Today's NYT &amp; LA Times</b> and pick a puzzle. The last week is listed too.</li>
@@ -106,6 +128,14 @@ kbd{border:1px solid var(--muted);border-radius:4px;padding:0 5px;font:14px ui-m
 </main>
 <script>
 {
+  const code = "javascript:(function(){window.__easyCrossBookmarklet=1;if(window.__easyCrossOpen)return __easyCrossOpen();var s=document.createElement('script');s.src='https://wastyk.github.io/easy-cross/easy-cross.user.js?v='+Date.now();document.body.appendChild(s)})()";
+  const ta = document.getElementById('bm');
+  ta.value = code;
+  document.getElementById('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code); }
+    catch (e) { ta.focus(); ta.select(); document.execCommand('copy'); }
+    document.getElementById('copied').hidden = false;
+  });
   const tabs = [...document.querySelectorAll('[role=tab]')];
   const pick = (t) => {
     tabs.forEach((b) => {

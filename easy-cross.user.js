@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Easy Cross
 // @namespace    https://wastyk.github.io/easy-cross/
-// @version      1.1.1
+// @version      1.2.0
 // @description  A roomy, phone-friendly solving screen for Cross with Friends, plus a one-tap picker for the day's NYT and LA Times puzzles.
 // @match        https://www.crosswithfriends.com/*
 // @match        https://crosswithfriends.com/*
@@ -1022,6 +1022,16 @@
     document.body.appendChild(wrap);
     wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target.closest('header button')) closePicker(); });
     const list = wrap.querySelector('.list');
+    // Started from the bookmark (no add-on installed): a normal link would reload the
+    // page and drop Easy Cross, so switch puzzles inside the site instead.
+    list.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || !window.__easyCrossBookmarklet) return;
+      e.preventDefault();
+      closePicker();
+      history.pushState({}, '', a.getAttribute('href'));
+      dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+    });
     const today = new Date();
     const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
     const link = (p, src) => {
@@ -1043,6 +1053,9 @@
 
   // expose a tiny hook for testing in the console
   window.__easyCrossDebug = { get game() { return game; }, ui, net };
+  // Tapping the bookmark again (or the first time, on the home page) opens the right screen.
+  window.__easyCrossOpen = () => { if (!root) return; if (gidFromPath()) openScreen(); else openPicker(); };
+  if (window.__easyCrossBookmarklet && !gidFromPath()) setTimeout(() => window.__easyCrossOpen(), 0);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
