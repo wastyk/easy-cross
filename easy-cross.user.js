@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Easy Cross
 // @namespace    https://wastyk.github.io/easy-cross/
-// @version      1.3.1
+// @version      1.4.0
 // @description  A roomy, phone-friendly solving screen for Cross with Friends, plus a one-tap picker for the day's NYT and LA Times puzzles.
 // @match        https://www.crosswithfriends.com/*
 // @match        https://crosswithfriends.com/*
@@ -263,7 +263,7 @@
   // ---------- 3. solving logic ----------
   const ui = {
     r: 0, c: 0, dir: 'across', pencil: false, rebus: null,
-    zoom: 1, panX: 0, panY: 0, open: false, follow: true,
+    zoom: 1, panX: 0, panY: 0, open: false, follow: true, mapOpen: false,
     keys: store.get('keys', null), // null = decide by device
     gid: null, wasSolved: false,
   };
@@ -406,12 +406,12 @@
 
   // ---------- 4. the solving screen ----------
   const CSS = `
-  .ec{--bg:#fff;--ink:#111;--line:#111;--cell:#fff;--blk:#111;--word:#a7d8ff;--sel:#ffda00;--bar:#dcefff;--muted:#6b6b6b;--key:#fff;--keyink:#111;--bad:#d0021b;--rev:#e63e3e;--pen:#8a8a8a;--shade:#dcdcdc;--accent:#4f85e5;
+  .ec{--bg:#fff;--ink:#111;--line:#111;--cell:#fff;--blk:#111;--word:#a7d8ff;--sel:#ffda00;--bar:#dcefff;--muted:#6b6b6b;--key:#fff;--keyink:#111;--bad:#d0021b;--rev:#e63e3e;--pen:#8a8a8a;--shade:#dcdcdc;--accent:#4f85e5;--good:#1a62c9;
     position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
     font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;height:100dvh}
-  @media (prefers-color-scheme:dark){.ec{--bg:#121212;--ink:#f2f2f2;--line:#000;--cell:#2a2a2a;--blk:#000;--word:#36597a;--sel:#c9a200;--bar:#1f3346;--muted:#a0a0a0;--key:#335577;--keyink:#f2f2f2;--pen:#9a9a9a;--shade:#3a3a3a}}
+  @media (prefers-color-scheme:dark){.ec{--bg:#121212;--ink:#f2f2f2;--line:#000;--cell:#3d3d40;--blk:#000;--word:#2a4a68;--good:#9fd2ff;--sel:#c9a200;--bar:#1f3346;--muted:#a0a0a0;--key:#335577;--keyink:#f2f2f2;--pen:#9a9a9a;--shade:#3a3a3a}}
   .ec *{box-sizing:border-box;min-width:0}
   .ec[hidden],.ec [hidden]{display:none!important}
   @media (max-width:600px){.ec-top .t{visibility:hidden}.ec-top button{padding:0 8px}}
@@ -443,15 +443,18 @@
   .ec-c.p .v{color:var(--pen);font-style:italic}
   .ec-c.b .v{color:var(--bad)}
   .ec-c.b::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--bad) calc(50% - 1px),var(--bad) calc(50% + 1px),transparent calc(50% + 1px));opacity:.8}
-  .ec-c.g .v{color:#1a62c9}
+  .ec-c.g .v{color:var(--good)}
+  .ec-c.s .v{color:#111}
   .ec-c.rv::before{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0 9px 9px 0;border-color:transparent var(--rev) transparent transparent}
   .ec-c.ci::after{content:"";position:absolute;inset:2%;border:1px solid var(--ink);border-radius:50%;opacity:.55}
   .ec-c.o{box-shadow:inset 0 0 0 3px var(--oc)}
   .ec-c.rb .v{color:var(--accent)}
   .ec-board.tiny .n{display:none}
-  .ec-mini{position:absolute;left:8px;bottom:8px;z-index:2;border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:4px;opacity:.85;touch-action:none;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+  .ec-mini{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;border:2px solid var(--ink);border-radius:6px;touch-action:none;box-shadow:0 1px 6px rgba(0,0,0,.3)}
   .ec-zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
   .ec-zoom button{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--bg) 35%,transparent);border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);color:color-mix(in srgb,var(--ink) 60%,transparent);font-size:22px;font-weight:600;transition:background .15s,color .15s}
+  .ec-zoom button[data-a=map]{font-size:20px}
+  .ec-zoom button.on{background:var(--ink);color:var(--bg)}
   .ec-zoom button:active,.ec-zoom button:focus-visible{background:var(--bg);color:var(--ink)}
   @media (hover:hover){.ec-zoom button:hover{background:var(--bg);color:var(--ink)}}
   .ec-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:24px}
@@ -528,6 +531,7 @@
             <div class="ec-board" data-r="board"></div>
             <canvas class="ec-mini" data-r="mini" hidden aria-label="Map of the whole grid"></canvas>
             <div class="ec-zoom">
+              <button data-a="map" aria-label="Map of the whole grid" title="Map" hidden>▦</button>
               <button data-a="zin" aria-label="Zoom in">+</button>
               <button data-a="zout" aria-label="Zoom out">−</button>
             </div>
@@ -810,11 +814,14 @@
   // A small map of the whole grid, shown when it doesn't fit; tap or drag it to move around.
   function drawMini() {
     const mini = els.mini;
-    if (!game || !isBig()) { mini.hidden = true; return; }
+    const mapBtn = root.querySelector('[data-a="map"]');
+    mapBtn.hidden = !game || !isBig();
+    mapBtn.classList.toggle('on', ui.mapOpen);
+    if (!game || !isBig() || !ui.mapOpen) { mini.hidden = true; return; }
     mini.hidden = false;
-    let mw = Math.round(Math.min(104, view.W * 0.27));
+    let mw = Math.round(Math.min(320, view.W * 0.8));
     let mh = Math.round(mw * game.rows / game.cols);
-    if (mh > view.H * 0.34) { mh = Math.round(view.H * 0.34); mw = Math.round(mh * game.cols / game.rows); }
+    if (mh > view.H * 0.85) { mh = Math.round(view.H * 0.85); mw = Math.round(mh * game.cols / game.rows); }
     const dpr = window.devicePixelRatio || 1;
     if (mini.width !== mw * dpr || mini.height !== mh * dpr) {
       mini.width = mw * dpr; mini.height = mh * dpr;
@@ -864,6 +871,8 @@
     };
     mini.addEventListener('pointerdown', (e) => { e.stopPropagation(); mini.setPointerCapture(e.pointerId); go(e); });
     mini.addEventListener('pointermove', (e) => { if (mini.hasPointerCapture(e.pointerId)) go(e); });
+    // let go to land there: the map closes so it never covers the puzzle
+    mini.addEventListener('pointerup', () => { ui.mapOpen = false; drawMini(); });
   }
 
   function setZoom(z, cx, cy) {
@@ -966,6 +975,7 @@
       case 'prev': jumpWord(-1); break;
       case 'next': jumpWord(1); break;
       case 'flip': toggleDir(); break;
+      case 'map': ui.mapOpen = !ui.mapOpen; drawMini(); break;
       case 'zin': setZoom(ui.zoom * 1.5); ui.follow = true; layout(false); break;
       case 'zout': setZoom(ui.zoom / 1.5); ui.follow = true; layout(false); break;
       case 'menu-check': showMenu(b, [['Check square', 'c-square'], ['Check word', 'c-word'], ['Check puzzle', 'c-puzzle']]); break;
